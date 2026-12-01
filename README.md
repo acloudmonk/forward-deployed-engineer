@@ -26,3 +26,9 @@ Keep notes and interview exercises with their modules. Keep code, project data, 
 ## Start here
 
 Open [Module 1](learning/01-discovery/README.md). Fill in the [customer brief](capstone/support-triage/docs/customer-brief.md), write ten synthetic tickets, and record your first timed manual pass in the [baseline log](capstone/support-triage/docs/baseline.md).
+
+## Keep credentials and customer data local
+
+Use synthetic data in tracked fixtures and documentation. Keep credentials in an ignored `.env` file or your environment. Use `capstone/support-triage/data/private/` for local inputs that must stay off GitHub. The `.env.example` naming convention is reserved for templates with placeholders.
+
+To enable the staged secret scan in a new clone, install [Gitleaks](https://github.com/gitleaks/gitleaks#installing) on `PATH` or place `gitleaks.exe` in `.tools/` on Windows, then run `git config --local core.hooksPath .githooks`. The hook rejects force-added ignored files and scans staged changes for credential patterns. Review the staged file list and diff for customer records or other private content before committing.

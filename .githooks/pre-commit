@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+if git diff --cached --name-only --diff-filter=ACMRT -z |
+    git check-ignore --no-index --stdin -z >/dev/null; then
+    printf '%s\n' 'A staged file matches the ignore rules. Remove it from the index and try again.' >&2
+    exit 1
+fi
+
+if [ -f .tools/gitleaks.exe ]; then
+    scanner=./.tools/gitleaks.exe
+elif command -v gitleaks >/dev/null 2>&1; then
+    scanner=gitleaks
+else
+    printf '%s\n' 'Install Gitleaks on PATH or place gitleaks.exe in .tools/ to scan staged changes.' >&2
+    exit 1
+fi
+
+exec "$scanner" git --pre-commit --staged --redact=100 --no-banner .
