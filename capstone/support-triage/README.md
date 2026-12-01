@@ -18,3 +18,5 @@ Add the implementation folders as you begin the listed modules. Keep the eval se
 
 - [Customer brief](docs/customer-brief.md)
 - [Manual baseline log](docs/baseline.md)
+- [Synthetic routing policy](data/routing-policy.md)
+- [Synthetic ticket fixtures](data/tickets.csv) and [answer key](data/expected-routes.csv)

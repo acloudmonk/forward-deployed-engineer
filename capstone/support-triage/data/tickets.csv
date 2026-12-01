@@ -1,0 +1,25 @@
+ticket_id,subject,description
+T001,Duplicate card charge,Our card statement shows the same subscription invoice charged twice this morning.
+T002,Exports failing for three teams,Finance and two other teams cannot export payroll files. Retrying fails and we have no workaround.
+T003,Reset authenticator,I replaced my phone and cannot sign in with MFA. Our account admin can still sign in.
+T004,URGENT dashboard broken,The dashboard is broken. I need it fixed urgently.
+T005,Add a scheduled report,Can the application send the weekly report by email on Mondays?
+T006,Sole admin locked out before deadline,I am the only administrator. I cannot sign in and must release a payroll batch in 75 minutes. Nobody else can authorize it.
+T007,Unexpected account activity,The audit log shows a successful login from an unknown device followed by an export of our records. Our account owner confirms neither action was authorized.
+T008,Export bug with workaround,The report export button fails for three analysts. All three confirmed that the scheduled export still produces the same file.
+T009,Renewal on wrong plan,Our subscription renewed on the enterprise plan but finance had requested the standard plan.
+T010,Payroll approval error,The approval page shows an error. I do not know who else is affected or whether we can use a different approval path.
+T011,Add reviewer role,Please grant our new analyst the reviewer role. Their account already works.
+T012,Incorrect tax on invoice,The latest invoice applies the wrong tax rate to our subscription.
+T013,Formatting defect,Totals wrap onto a second line in the standard report. All records and calculations are present.
+T014,Records disappearing after save,Records disappear from the project as staff save updates. The number of missing records is increasing.
+T015,Renewal discount question,Can we apply an existing discount to our upcoming renewal?
+T016,Unknown failure,Something stopped working this afternoon. Please call me.
+T017,Activation link expired,The invitation worked yesterday but now the new hire cannot activate their own account.
+T018,Everyone blocked from order approval,All approvers are getting the same error on order approval. The manual approval path has also failed.
+T019,Sole admin locked out for next week,I am the only administrator and cannot sign in. My next scheduled admin task is in five days.
+T020,Repeated failed login alerts,Our audit log shows repeated login failures. There is no evidence of a successful login and I would like help resetting my credentials.
+T021,Search times out intermittently,Search sometimes times out. Reloading returns the same results and the team is completing its work.
+T022,Possible billing or application failure,It says my account failed. I cannot recall if it appeared on the payment screen or the sign-in screen.
+T023,New API token found in audit log,A newly issued token was used to read customer records. Our administrators confirm they did not issue or authorize it.
+T024,Refund request,Please refund the second payment on our last invoice.
