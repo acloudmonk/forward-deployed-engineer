@@ -9,7 +9,7 @@ from .routing import Queue, suggest_route
 
 TICKET_DETAILS = """
 SELECT t.*, r.queue AS review_queue, r.escalate AS review_escalation,
-       r.reason AS review_reason, r.decided_at
+       r.reason AS review_reason, r.decided_at, r.reviewer
 FROM tickets AS t
 LEFT JOIN review_decisions AS r USING (ticket_id)
 """
@@ -69,25 +69,37 @@ def pending_tickets(url: str, limit: int, offset: int) -> list[dict]:
         ).fetchall()
 
 
+def recent_reviews(url: str, limit: int = 10) -> list[dict]:
+    with psycopg.connect(url, row_factory=dict_row) as connection:
+        return connection.execute(
+            TICKET_DETAILS + "WHERE r.ticket_id IS NOT NULL ORDER BY r.decided_at DESC, t.ticket_id LIMIT %s",
+            (limit,),
+        ).fetchall()
+
+
 def find_ticket(url: str, ticket_id: str) -> dict | None:
     with psycopg.connect(url, row_factory=dict_row) as connection:
         return connection.execute(TICKET_DETAILS + "WHERE t.ticket_id = %s", (ticket_id,)).fetchone()
 
 
-def save_review(url: str, ticket_id: str, queue: Queue, escalate: bool, reason: str) -> dict | None:
+def save_review(
+    url: str, ticket_id: str, queue: Queue, escalate: bool, reason: str, reviewer: str | None = None
+) -> dict | None:
     with psycopg.connect(url, row_factory=dict_row) as connection:
         connection.execute(
             """
-            INSERT INTO review_decisions (ticket_id, queue, escalate, reason)
-            SELECT ticket_id, %s, %s, %s FROM tickets WHERE ticket_id = %s
+            INSERT INTO review_decisions (ticket_id, queue, escalate, reason, reviewer)
+            SELECT ticket_id, %s, %s, %s, %s FROM tickets WHERE ticket_id = %s
             ON CONFLICT (ticket_id) DO NOTHING
             """,
-            (queue, escalate, reason, ticket_id),
+            (queue, escalate, reason, reviewer, ticket_id),
         )
         decision = connection.execute(
             "SELECT * FROM review_decisions WHERE ticket_id = %s", (ticket_id,),
         ).fetchone()
-        if decision and (decision["queue"], decision["escalate"], decision["reason"]) != (queue, escalate, reason):
+        if decision and (decision["queue"], decision["escalate"], decision["reason"], decision["reviewer"]) != (
+            queue, escalate, reason, reviewer
+        ):
             raise ConflictError(f"Ticket {ticket_id} already has a different review decision.")
         return decision
 

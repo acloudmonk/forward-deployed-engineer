@@ -103,3 +103,68 @@ def test_review_validates_input_and_ticket_existence(client):
     assert client.put("/tickets/A1/review", json=review).status_code == 404
     assert client.put("/tickets/A1/review", json={**review, "queue": "unknown"}).status_code == 422
     assert client.put("/tickets/A1/review", json={**review, "reason": "  "}).status_code == 422
+
+
+
+def test_browser_review_shows_policy_records_reviewer_and_keeps_decision_findable(client):
+    payload = (PROJECT_DIR / "data" / "tickets.csv").read_bytes()
+    assert upload(client, payload).status_code == 200
+    queue = client.get("/")
+    assert queue.status_code == 200
+    assert queue.text.index("/review/T002") < queue.text.index("/review/T001")
+
+    review = client.get("/review/T002")
+    assert review.status_code == 200
+    assert "Routing policy P1" in review.text
+    assert "A core workflow is unavailable across multiple users or teams" in review.text
+    assert '<option value="incident" selected>' in review.text
+
+    form = {"reviewer": "Synthetic Reviewer", "queue": "needs-info", "reason": "Confirm the impact."}
+    saved = client.post("/review/T002", data=form, follow_redirects=False)
+    assert saved.status_code == 303
+    assert saved.headers["location"] == "/review/T002"
+    history = client.get(saved.headers["location"]).text
+    for value in ("Suggested route", "incident", "Decision history", "needs-info",
+                  "Synthetic Reviewer", "Confirm the impact.", "<time datetime="):
+        assert value in history
+
+    assert "T002" not in [item["ticket_id"] for item in client.get("/tickets").json()]
+    dashboard = client.get("/").text
+    assert "/review/T002" in dashboard.split("Recent decisions", 1)[1]
+    assert client.get("/tickets/T002").json()["reviewer"] == "Synthetic Reviewer"
+    assert client.post("/review/T002", data=form, follow_redirects=False).status_code == 303
+    conflict = client.post("/review/T002", data={**form, "reviewer": "Different reviewer"})
+    assert conflict.status_code == 409
+    assert "Synthetic Reviewer" in conflict.text
+
+
+def test_browser_review_rejects_cross_origin_and_escapes_ticket_text(client):
+    assert upload(client, HEADER + b"A1,<script>alert(1)</script>,Duplicate charge\n").status_code == 200
+    page = client.get("/review/A1").text
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in page
+    assert "<script>alert(1)</script>" not in page
+
+    form = {"reviewer": "Reviewer", "queue": "billing", "reason": "Confirm the charge."}
+    assert client.post("/review/A1", data=form, headers={"Origin": "https://example.test"}).status_code == 403
+    invalid = client.post("/review/A1", data={**form, "reviewer": "   "})
+    assert invalid.status_code == 422
+    assert 'role="alert"' in invalid.text
+    assert "Confirm the charge." in invalid.text
+    assert client.get("/tickets/A1").json()["review_queue"] is None
+
+
+def test_schema_upgrade_preserves_an_existing_review_without_a_reviewer(client, test_url):
+    assert upload(client, HEADER + b"A1,Invoice,Duplicate charge\n").status_code == 200
+    with psycopg.connect(test_url) as connection:
+        connection.execute("ALTER TABLE review_decisions DROP COLUMN reviewer")
+        connection.execute(
+            "INSERT INTO review_decisions (ticket_id, queue, escalate, reason) VALUES (%s, %s, %s, %s)",
+            ("A1", "billing", False, "Confirm the charge."),
+        )
+    db.init_schema(test_url)
+    db.init_schema(test_url)
+    assert "Unknown reviewer" in client.get("/review/A1").text
+    assert client.get("/tickets/A1").json()["reviewer"] is None
+    assert client.put(
+        "/tickets/A1/review", json={"queue": "billing", "escalate": False, "reason": "Confirm the charge."}
+    ).status_code == 200

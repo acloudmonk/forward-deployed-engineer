@@ -8,7 +8,7 @@ A proposed pilot for a small operations team. Analysts review suggested queues a
 | --- | --- | --- |
 | `docs/` | Customer brief, baseline, design decisions, runbook, and case study | Module 1 |
 | `data/` | Synthetic tickets and policies used by the demo and tests | Module 1 |
-| `app/` | API, ingestion, persistence, routing, and review UI | Module 2 |
+| `app/` | API, ingestion, persistence, routing, and review UI | Modules 2–3 |
 | `tests/` | API, database, and workflow tests | Module 2 |
 | `queries/` | SQL exercises and operational reports | Module 2 |
 | `evals/` | Labeled evaluation cases, runner, and comparison results | Module 4 |
@@ -43,6 +43,14 @@ Invoke-RestMethod "$api/tickets/T002"
 On a fresh database, the first import inserts 24 rows and the second reports 24 duplicates. The pending queue shows escalations first. A malformed row returns `422` with its line number. If a valid row repeats a ticket ID with different content, the import returns `409` and rolls back the batch. The review endpoint records a final decision, accepts identical retries, and returns `409` on a conflicting retry. The original suggestion stays available alongside the decision.
 
 The router uses text patterns for the [synthetic policy](data/routing-policy.md) and defaults to `needs-info` when no pattern matches. The answer key is used in tests. The patterns cover the supplied fixtures and still need evaluation on independently written cases.
+
+## Review tickets in the browser
+
+Run the schema setup command above when upgrading an existing local database. Import the synthetic fixture, then open [the review queue](http://127.0.0.1:8000/). Open a pending ticket to read its suggested route, cited policy rule, and the rule's trigger from the read-only policy file.
+
+Enter a reviewer name and a reason, then keep or adjust the queue and escalation flag before recording the final decision. The ticket shows the original suggestion alongside the saved routing decision, reviewer, and timestamp. Reopen a saved ticket from **Recent decisions** or by its existing review URL. Older API decisions with no recorded name show **Unknown reviewer**. The reviewer name is self-reported in this local prototype.
+
+See the [simulated walkthrough](docs/review-walkthrough.md) for the workflow check and the change it prompted.
 
 ## Test and inspect the database
 

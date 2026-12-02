@@ -24,5 +24,7 @@ CREATE TABLE IF NOT EXISTS review_decisions (
     decided_at timestamptz NOT NULL DEFAULT now()
 );
 
+ALTER TABLE review_decisions ADD COLUMN IF NOT EXISTS reviewer text;
+
 CREATE INDEX IF NOT EXISTS tickets_review_order_idx
     ON tickets (suggested_escalation DESC, imported_at, ticket_id);

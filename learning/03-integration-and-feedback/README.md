@@ -9,3 +9,6 @@
 **Completion check** — A reviewer can route a ticket through the UI and see its decision history. You can show the workflow before and after a change informed by feedback.
 
 **Study** — [FastAPI guide to relational databases](https://fastapi.tiangolo.com/tutorial/sql-databases/) · [Prototype interview segment, Y Combinator video](https://www.youtube.com/watch?v=z1iF1c8w5Lg&t=877s)
+
+
+[Run the review workflow](../../capstone/support-triage/README.md#review-tickets-in-the-browser) · [Read the simulated walkthrough](../../capstone/support-triage/docs/review-walkthrough.md)
